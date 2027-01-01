@@ -1,0 +1,27 @@
+name: Offline tests and docs sync
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: offline tests (${{ matrix.os }} / py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.9', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Docs sync check (README / constants / links / no private paths)
+        run: python -I tools/check_docs_sync.py
+
+      - name: Offline unit tests (no pyusb, no USB, no network)
+        run: python -I -m unittest discover -s tests -p "test_*.py" -v

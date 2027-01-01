@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yim1-usb-rescue"
+version = "1.1.0"
+description = "Xiaoyi M1 (Xacti EV9x) rescue over the built-in BOOT USB channel: writes the official 3.2-cn firmware to MAIN only."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Xiaoyi M1 community contributors" }]
+keywords = ["xiaoyi", "xacti", "rescue", "usb", "firmware"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+]
+
+[project.optional-dependencies]
+usb = ["pyusb>=1.2"]
+
+[project.scripts]
+m1-rescue = "m1_rescue:main"
+
+[project.urls]
+Homepage = "https://github.com/E1emen-1/yim1-usb-rescue"
+
+[tool.setuptools]
+py-modules = ["m1_rescue"]

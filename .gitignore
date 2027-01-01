@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+*.bin
+*.BIN
+firmware.bin
+_extract/
+release_out/
+.offline_deps/
+*.whl
+vendor/
+HANDOFF.md

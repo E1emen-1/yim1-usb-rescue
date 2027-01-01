@@ -1,0 +1,55 @@
+name: Rescue help
+description: Ask for help with a bricked Xiaoyi M1 (camera does not boot)
+title: "[rescue] "
+labels: ["rescue-help"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read the README first: check whether your camera can even enter BOOT USB mode.
+        Do **not** attach firmware files or dumps. Remove personal information from pasted output.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: dropdown
+    id: boot-usb
+    attributes:
+      label: Does the computer see 296b:0001 / "XACTI DSC (for BOOT)"?
+      description: Windows Device Manager, `lsusb -d 296b:0001` on Linux, System Information > USB on macOS.
+      options:
+        - "Yes, the device is enumerated"
+        - "No, nothing appears at all"
+        - "It appears with a yellow mark / Code 28 (Windows)"
+        - "Not sure yet"
+    validations:
+      required: true
+  - type: input
+    id: stage
+    attributes:
+      label: Where are you stuck?
+      description: "Example: doctor exit code 5, probe exit code 4, rehearsal timed out, flash refused."
+      placeholder: "sub-command + exit code"
+    validations:
+      required: true
+  - type: textarea
+    id: card
+    attributes:
+      label: Troubleshooting card (output of `python m1_rescue.py bundle`)
+      description: Paste the whole output, including the JSON section. API keys are already redacted by the tool; still remove anything personal.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety confirmations
+      options:
+        - label: I did not attach any firmware, `BOOT.BIN` or other proprietary image.
+        - label: I understand only MAIN is written, and that BOOT/IPL damage cannot be fixed by software.

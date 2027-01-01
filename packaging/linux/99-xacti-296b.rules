@@ -1,0 +1,13 @@
+# udev rule for the Xiaoyi M1 BOOT USB mode device.
+# VID 0x296B (Xacti Corporation), PID 0x0001 ("XACTI DSC (for BOOT)").
+# Makes /dev/bus/usb/BBB/DDD readable/writable for the current user so that
+# m1_rescue.py can open the device without sudo.
+#
+# Install once (terminal in the extracted release folder):
+#   sudo install -m 0644 99-xacti-296b.rules /etc/udev/rules.d/99-xacti-296b.rules
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+# Then replug the camera / re-enter BOOT mode.
+#
+# Never run the rescue tool itself with sudo.
+SUBSYSTEM=="usb", ATTR{idVendor}=="296b", ATTR{idProduct}=="0001", MODE="0666"
