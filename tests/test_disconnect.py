@@ -206,9 +206,13 @@ class DisconnectAndRetryTests(unittest.TestCase):
         fake_root.__exit__ = mock.Mock(return_value=False)
 
         def fake_open_factory(files_map):
+            # Windows 上 m1 用 os.path.join 拼出的路径带反斜杠，统一成正斜杠再比对
+            norm_map = {str(k).replace("\\", "/"): v for k, v in files_map.items()}
+
             def _open(path, mode="r", *a, **kw):
-                if path in files_map:
-                    return io.StringIO(files_map[path])
+                key = str(path).replace("\\", "/")
+                if key in norm_map:
+                    return io.StringIO(norm_map[key])
                 raise OSError("no such sysfs file: " + str(path))
             return _open
 

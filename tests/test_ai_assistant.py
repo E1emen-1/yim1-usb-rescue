@@ -171,7 +171,9 @@ class AiAssistantTests(unittest.TestCase):
 
         # RunLog 写盘内容也不含 key
         rec = m1.RunLog("ai", ["m1_rescue.py", "ai", "--api-key", key])
-        rec.say("直接打印一下 " + key)
+        # Windows 控制台默认 cp1252，RunLog.say 直接 print 中文会编码失败；这里只验写盘脱敏
+        with contextlib.redirect_stdout(io.StringIO()):
+            rec.say("直接打印一下 " + key)
         rec.save(0)
         state_file = Path(m1.state_path())
         self.assertTrue(state_file.exists())
