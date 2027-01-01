@@ -8,6 +8,7 @@ pyusb and never touch USB or the network. Every call to build_release.py passes
 """
 
 import hashlib
+import os
 import pathlib
 import subprocess
 import sys
@@ -258,8 +259,10 @@ class VendorAndEmbedTest(unittest.TestCase):
                 self.assertIn("runtime/Lib/site-packages/usb/__init__.py", names)
                 self.assertIn("runtime/Lib/site-packages/libusb_package/__init__.py", names)
 
-            # Run start-rescue.sh offline branch on this host with --version: no pip, no venv, no network
-            if shutil.which("bash"):
+            # Run start-rescue.sh offline branch on POSIX hosts with --version: no pip, no venv, no network.
+            # On Windows runners bash is Git Bash: start-rescue.sh is not a Windows launcher, PYTHONPATH
+            # and the python3 lookup (WindowsApps store alias) do not work like on Linux/macOS.
+            if os.name != "nt" and shutil.which("bash"):
                 sdir = tmp / "sh_run"
                 sdir.mkdir()
                 (sdir / "wheels").mkdir()

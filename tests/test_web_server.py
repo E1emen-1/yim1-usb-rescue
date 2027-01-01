@@ -473,7 +473,7 @@ class WebServerTests(unittest.TestCase):
     def test_live_progress_and_timer_update_without_card_rebuild_node_harness(self):
         node_harness = r"""
 const vm = require("vm");
-const payload = JSON.parse(process.env.M1_JS_TEST_PAYLOAD);
+const payload = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
 function runScenario(initialSnap, nextSnaps) {
   const byId = {};
   let mainClears = 0;
@@ -601,10 +601,14 @@ function runScenario(initialSnap, nextSnaps) {
 
         html = m1.render_index_html(token="t", lang="zh", initial_snapshot=scenarios[0]["initial"])
         script = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
-        env = dict(os.environ)
-        env["M1_JS_TEST_PAYLOAD"] = json.dumps({"script": script, "scenarios": scenarios}, ensure_ascii=False)
-        r = subprocess.run(["node", "-e", node_harness], input=b"", stdout=subprocess.PIPE,
-                           stderr=subprocess.PIPE, env=env, timeout=30)
+        # Windows CreateProcess environment blocks are limited to 32767 chars total;
+        # the JSON payload alone exceeds that, so pass it via a temp file instead of env.
+        payload_path = Path(self.tmp.name) / "node_harness_payload.json"
+        payload_path.write_text(
+            json.dumps({"script": script, "scenarios": scenarios}, ensure_ascii=False),
+            encoding="utf-8")
+        r = subprocess.run(["node", "-e", node_harness, str(payload_path)], input=b"", stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, timeout=30)
         self.assertEqual(r.returncode, 0, "node harness stderr: %s" % r.stderr.decode("utf-8", "replace")[:2000])
         res = json.loads(r.stdout.decode("utf-8"))
         # 场景 1 断言：计时器从 00:10 变 00:42，卡片没有被清空重建
