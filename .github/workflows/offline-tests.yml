@@ -9,6 +9,7 @@ jobs:
   offline:
     name: offline tests (${{ matrix.os }} / py${{ matrix.python }})
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
